@@ -19,6 +19,7 @@ class StoreMediaRequest extends FormRequest
             'genre' => 'required|string|max:100',
             'release_year' => 'required|integer|min:1888|max:' . date('Y'),
             'description' => 'nullable|string',
+            'thumbnail' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
         ];
     }
 }

@@ -14,14 +14,17 @@ class UserSeeder extends Seeder
             [
                 'name' => 'Bagas',
                 'email' => 'bagas@gmail.com',
+                'role' => 'creator',
             ],
             [
                 'name' => 'Dila',
                 'email' => 'dila@gmail.com',
+                'role' => 'user',
             ],
             [
                 'name' => 'Rendi',
                 'email' => 'rendi@gmail.com',
+                'role' => 'user',
             ],
         ];
 
@@ -31,6 +34,7 @@ class UserSeeder extends Seeder
                 [
                     'name' => $user['name'],
                     'password' => Hash::make('password123'),
+                    'role' => $user['role'],
                 ]
             );
         }

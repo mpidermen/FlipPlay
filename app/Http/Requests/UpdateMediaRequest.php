@@ -4,6 +4,7 @@ namespace App\Http\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
+
 class UpdateMediaRequest extends FormRequest
 {
     public function authorize(): bool
@@ -25,6 +26,7 @@ class UpdateMediaRequest extends FormRequest
             'genre' => 'sometimes|required|string|max:100',
             'release_year' => 'sometimes|required|integer|min:1888|max:' . date('Y'),
             'description' => 'sometimes|nullable|string',
+            'thumbnail' => 'sometimes|nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
         ];
     }
 }
