@@ -1,0 +1,130 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Creator Studio - FlipPlay</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+    <nav class="navbar">
+        <h2>FlipPlay</h2>
+
+        <div class="nav-menu">
+            <a href="index.html">Home</a>
+            <a href="creator-studio.html">Creator Studio</a>
+            <button onclick="handleLogout()" class="btn-logout">
+                Logout
+            </button>
+        </div>
+    </nav>
+
+    <main class="container">
+        <section class="welcome-section">
+            <h1>Creator Studio</h1>
+            <p>Kelola film dan series yang tersedia di FlipPlay.</p>
+        </section>
+
+        <section class="creator-section">
+            <h2 id="formTitle">Tambah Film Baru</h2>
+
+            <form id="mediaForm" enctype="multipart/form-data">
+
+                <div class="form-group">
+                    <label>Judul</label>
+                    <input
+                        type="text"
+                        name="title"
+                        placeholder="Masukkan judul film"
+                        required
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label>Tipe</label>
+                    <select name="type" required>
+                        <option value="">Pilih tipe</option>
+                        <option value="movie">Movie</option>
+                        <option value="series">Series</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>Genre</label>
+                    <input
+                        type="text"
+                        name="genre"
+                        placeholder="Contoh: Action"
+                        required
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label>Tahun Rilis</label>
+                    <input
+                        type="number"
+                        name="release_year"
+                        min="1888"
+                        max="2026"
+                        placeholder="Contoh: 2025"
+                        required
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label>Deskripsi</label>
+                    <textarea
+                        name="description"
+                        rows="4"
+                        placeholder="Masukkan deskripsi film"
+                    ></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label>Thumbnail</label>
+                    <input
+                        type="file"
+                        name="thumbnail"
+                        accept=".jpg,.jpeg,.png,.webp"
+                    >
+                    <small>Format JPG, PNG, WEBP. Maksimal 2 MB.</small>
+                </div>
+
+                <div id="currentThumbnail"></div>
+
+                <p id="formMessage" class="form-message"></p>
+
+                <button type="submit" id="submitButton" class="btn-primary">
+                    Simpan Film
+                </button>
+
+                <button
+                    type="button"
+                    id="cancelEditButton"
+                    class="btn-cancel"
+                    style="display: none;"
+                >
+                    Batal Edit
+                </button>
+
+            </form>
+        </section>
+
+        <section class="creator-section">
+            <h2>Daftar Film</h2>
+
+            <p id="listMessage">Memuat data film...</p>
+
+            <div id="creatorMediaList" class="media-grid"></div>
+        </section>
+    </main>
+
+    <script src="js/config.js"></script>
+    <script src="js/api.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/creator.js"></script>
+
+</body>
+</html>

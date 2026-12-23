@@ -7,12 +7,13 @@ async function apiFetch(endpoint, options = {}) {
         ...options.headers,
     };
 
-    // Jika request bukan FormData, gunakan JSON.
+    // JSON menggunakan Content-Type application/json.
+    // FormData tidak boleh diberi Content-Type manual.
     if (!(options.body instanceof FormData)) {
         headers["Content-Type"] = "application/json";
     }
 
-    // Jika token tersedia, kirim sebagai Bearer Token.
+    // Menambahkan JWT ke header jika token tersedia.
     if (token) {
         headers["Authorization"] = `Bearer ${token}`;
     }
@@ -24,6 +25,36 @@ async function apiFetch(endpoint, options = {}) {
 
     const result = await response.json().catch(() => ({}));
 
+    // Token tidak valid atau kedaluwarsa.
+    // Jangan mengganggu proses login dan register.
+    if (
+        response.status === 401 &&
+        token &&
+        endpoint !== "/login" &&
+        endpoint !== "/register"
+    ) {
+        localStorage.removeItem("token");
+        localStorage.removeItem("userRole");
+        localStorage.removeItem("userData");
+
+        window.location.href = "login.html?session=expired";
+
+        throw {
+            status: 401,
+            message: "Sesi berakhir. Silakan login kembali.",
+        };
+    }
+
+    // Pengguna login tetapi tidak memiliki izin.
+    if (response.status === 403) {
+        throw {
+            status: 403,
+            message: result.message || "Anda tidak memiliki izin untuk mengakses fitur ini.",
+            errors: result.errors || {},
+        };
+    }
+
+    // Menangani error lainnya.
     if (!response.ok) {
         throw {
             status: response.status,

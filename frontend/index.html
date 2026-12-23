@@ -1,0 +1,54 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FlipPlay - Home</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+    <nav class="navbar">
+        <h2>FlipPlay</h2>
+
+        <div class="nav-menu">
+            <a href="index.html">Home</a>
+            <a href="collection.html">Koleksi</a>
+
+            <a
+                href="creator-studio.html"
+                id="creatorMenu"
+                style="display: none;"
+            >
+                Creator Studio
+            </a>
+
+            <button onclick="handleLogout()" class="btn-logout">
+                Logout
+            </button>
+        </div>
+    </nav>
+
+    <main class="container">
+        <section class="welcome-section">
+            <h1>Selamat Datang di FlipPlay</h1>
+            <p>Temukan berbagai film menarik di sini.</p>
+            <p id="userInfo"></p>
+        </section>
+
+        <section>
+            <h2>Daftar Film</h2>
+            <div id="mediaList" class="media-grid">
+                Memuat daftar film...
+            </div>
+        </section>
+    </main>
+
+    <script src="js/config.js"></script>
+    <script src="js/api.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/main.js"></script>
+
+</body>
+</html>

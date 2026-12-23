@@ -45,23 +45,34 @@ class AuthController extends Controller
     }
 
     // LOGIN
+    
     public function login(Request $request)
     {
         $credentials = $request->only('email', 'password');
 
+        // Memeriksa email dan password sekaligus membuat JWT.
         if (!$token = JWTAuth::attempt($credentials)) {
             return response()->json([
                 'message' => 'Invalid email or password'
             ], 401);
         }
 
+        // Mengambil data user berdasarkan JWT yang baru dibuat.
+        $user = JWTAuth::setToken($token)->toUser();
+
         return response()->json([
             'message' => 'Login successful',
-            'user' => auth('api')->user(),
+            'user' => [
+                'id' => $user->id,
+                'name' => $user->name,
+                'email' => $user->email,
+                'role' => $user->role,
+            ],
             'token' => $token,
             'token_type' => 'bearer',
         ]);
     }
+
 
     // GET PROFILE
     public function me()
