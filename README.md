@@ -1,6 +1,6 @@
 # FlipPlay
 
-FlipPlay adalah aplikasi web katalog dan koleksi film. Pengguna dapat menjelajahi daftar film dan series, membuat akun, login, serta menyimpan judul ke koleksi pribadi. Pengguna dengan role `creator` memiliki akses ke Creator Studio untuk mengelola data film.
+FlipPlay adalah aplikasi web katalog dan koleksi film dan series dengan tampilan cinematic dark. Pengguna dapat menjelajahi katalog, mencari dan memfilter judul, melihat detail film, membuat akun, login, serta menyimpan judul ke koleksi pribadi. Pengguna dengan role `creator` memiliki akses ke Creator Studio untuk mengelola katalog dan thumbnail.
 
 ## Teknologi
 
@@ -17,6 +17,10 @@ FlipPlay adalah aplikasi web katalog dan koleksi film. Pengguna dapat menjelajah
 - Registrasi akun dengan nama, email, password, dan konfirmasi password.
 - Login dan logout menggunakan autentikasi JWT.
 - Melihat katalog film dan series beserta thumbnail, genre, tahun rilis, dan deskripsi.
+- Mencari katalog berdasarkan judul, genre, tahun rilis, atau deskripsi.
+- Memfilter katalog berdasarkan tipe Movie, Series, atau genre yang tersedia.
+- Melihat statistik jumlah judul, genre, film, dan series.
+- Membuka modal detail film dari poster atau judul untuk melihat sinopsis dan informasi film.
 - Menambahkan film ke koleksi pribadi.
 - Melihat daftar film yang tersimpan di halaman Koleksi.
 - Menghapus film dari koleksi pribadi.
@@ -27,6 +31,7 @@ FlipPlay adalah aplikasi web katalog dan koleksi film. Pengguna dapat menjelajah
 - Menambahkan film atau series dengan judul, tipe, genre, tahun rilis, deskripsi, dan thumbnail.
 - Mengedit informasi film yang sudah tersedia.
 - Mengganti thumbnail ketika mengedit film.
+- Melihat preview thumbnail yang dipilih sebelum menyimpan.
 - Menghapus film dari katalog.
 
 ### Penanganan akses dan error
@@ -35,6 +40,7 @@ FlipPlay adalah aplikasi web katalog dan koleksi film. Pengguna dapat menjelajah
 - Halaman yang membutuhkan login memeriksa sesi pengguna.
 - Halaman Creator Studio memeriksa role dari backend.
 - Aplikasi menangani sesi tidak valid/kedaluwarsa (401), akses ditolak (403), dan kesalahan validasi (422).
+- Kartu katalog menyediakan skeleton loading, tampilan kosong, dan fallback jika gambar poster gagal dimuat.
 
 ## Struktur proyek
 
@@ -50,6 +56,7 @@ FlipPlay/
 ├── routes/
 │   └── api.php          # Daftar endpoint API
 ├── storage/
+├── DESIGN.md            # Panduan visual dan spesifikasi desain UI
 └── frontend/
     ├── index.html
     ├── login.html
@@ -145,7 +152,7 @@ php artisan jwt:secret
 php artisan migrate --seed
 ```
 
-Perintah ini membuat tabel database dan menjalankan data awal, termasuk seeder akun demo.
+Perintah ini membuat tabel database dan menjalankan data awal melalui `DatabaseSeeder`, termasuk `UserSeeder` dan `MediaSeeder`. `MediaSeeder` menyiapkan data katalog demo dan file poster yang tersedia pada `database/seeders/posters/`.
 
 > Jangan gunakan `php artisan migrate:fresh` jika database berisi data yang masih diperlukan karena perintah tersebut menghapus seluruh tabel sebelum membuatnya kembali.
 
@@ -200,6 +207,10 @@ Halaman frontend:
 | `collection.html` | Koleksi pribadi pengguna |
 | `creator-studio.html` | Pengelolaan katalog oleh Creator |
 
+## Dokumentasi desain
+
+Panduan identitas visual, warna, tipografi, komponen, dan arah desain antarmuka tersedia pada [DESIGN.md](DESIGN.md). Aplikasi menggunakan tema cinematic dark dengan aksen visual yang konsisten pada halaman Home, Koleksi, dan Creator Studio.
+
 ## Panduan penggunaan fitur
 
 ### 1. Membuat akun baru
@@ -233,7 +244,7 @@ Katalog dapat dibaca oleh pengguna yang sudah login.
 ### 4. Menambahkan film ke koleksi
 
 1. Pada halaman **Home**, pilih film yang ingin disimpan.
-2. Klik tombol **Simpan ke Koleksi** pada kartu film.
+2. Klik tombol **Simpan Koleksi** pada kartu film atau **Simpan ke Koleksi** dari modal detail.
 3. Jika berhasil, aplikasi menampilkan pesan bahwa film telah ditambahkan.
 4. Jika film sudah pernah disimpan, aplikasi memberi tahu bahwa film tersebut sudah ada di koleksi.
 
@@ -256,7 +267,7 @@ Fitur ini hanya dapat digunakan oleh akun dengan role `creator`.
 3. Untuk menambahkan film, isi judul, tipe (Movie atau Series), genre, tahun rilis, dan deskripsi.
 4. Pilih thumbnail jika tersedia. Format yang diterima adalah JPG, JPEG, PNG, atau WEBP dengan ukuran maksimal 2 MB.
 5. Klik **Simpan Film**. Film yang berhasil disimpan akan muncul pada daftar film di Creator Studio dan katalog.
-6. Untuk mengubah data, klik **Edit** pada kartu film. Form akan terisi dengan data saat ini. Ubah informasi yang diperlukan, lalu klik **Update Film**.
+6. Untuk mengubah data, klik **Edit** pada kartu film. Form akan terisi dengan data saat ini. Ubah informasi yang diperlukan, pilih thumbnail baru bila diperlukan, periksa preview thumbnail, lalu klik **Update Film**.
 7. Untuk membatalkan proses edit, klik **Batal Edit**.
 8. Untuk menghapus film dari katalog, klik **Hapus** pada kartu film dan konfirmasikan tindakan tersebut.
 
@@ -268,6 +279,16 @@ Perubahan katalog oleh Creator berlaku pada data film di aplikasi, bukan hanya p
 2. Aplikasi mengirim permintaan logout ke backend.
 3. Token dan data pengguna di browser dihapus.
 4. Browser diarahkan kembali ke halaman login.
+
+## Data katalog demo
+
+Seeder `MediaSeeder` dipanggil otomatis oleh `DatabaseSeeder` saat menjalankan `php artisan migrate --seed`. Seeder ini mengisi katalog awal agar fitur pencarian, filter tipe/genre, statistik katalog, modal detail, dan koleksi dapat langsung dicoba. Poster demo disimpan pada `database/seeders/posters/` dan diproses melalui mekanisme penyimpanan Laravel.
+
+Jika hanya ingin menjalankan ulang data katalog demo, gunakan:
+
+```bash
+php artisan db:seed --class=MediaSeeder
+```
 
 ## Akun demo
 
