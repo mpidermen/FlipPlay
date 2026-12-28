@@ -51,7 +51,8 @@ FlipPlay/
 ├── config/
 ├── database/
 │   ├── migrations/      # Struktur tabel database
-│   └── seeders/         # Data awal / akun demo
+│   └── seeders/         # Data awal, akun demo, dan katalog film
+│       └── posters/     # Poster untuk katalog demo
 ├── public/              # File publik Laravel
 ├── routes/
 │   └── api.php          # Daftar endpoint API
@@ -237,7 +238,10 @@ Jika sesi sebelumnya kedaluwarsa, aplikasi menampilkan pesan agar pengguna login
 1. Setelah login, buka halaman **Home**.
 2. Katalog ditampilkan dalam bentuk kartu.
 3. Setiap kartu dapat menampilkan thumbnail, judul, tipe, genre, tahun rilis, dan deskripsi.
-4. Jika katalog belum memiliki data, halaman menampilkan informasi bahwa belum ada film.
+4. Gunakan kolom pencarian untuk mencari berdasarkan judul, genre, tahun rilis, atau deskripsi.
+5. Gunakan filter **Semua**, **Movie**, **Series**, atau chip genre untuk menyaring katalog.
+6. Klik poster atau judul untuk membuka modal detail yang menampilkan tipe, genre, tahun, dan sinopsis.
+7. Jika katalog belum memiliki data, halaman menampilkan informasi bahwa belum ada film.
 
 Katalog dapat dibaca oleh pengguna yang sudah login.
 
