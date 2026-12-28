@@ -1,125 +1,158 @@
-
 <!DOCTYPE html>
 <html lang="id">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Creator Studio - FlipPlay</title>
+    <title>Creator Studio — FlipPlay</title>
     <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
 
-    <nav class="navbar">
-        <h2>FlipPlay</h2>
+    <header class="navbar">
+        <div class="navbar-inner">
+            <a href="index.html" class="brand" aria-label="FlipPlay Home">
+                <span class="brand-mark" aria-hidden="true">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M8 5.14v14l11-7-11-7z"/>
+                    </svg>
+                </span>
+                <span class="brand-wordmark">Flip<span>Play</span></span>
+            </a>
 
-        <div class="nav-menu">
-            <a href="index.html">Home</a>
-            <a href="creator-studio.html">Creator Studio</a>
-            <button onclick="handleLogout()" class="btn-logout">
-                Logout
-            </button>
+            <nav class="nav-menu" aria-label="Navigasi utama">
+                <a href="index.html">Home</a>
+                <a href="collection.html">Koleksi</a>
+                <a href="creator-studio.html" class="active">Creator Studio</a>
+                <button type="button" onclick="handleLogout()" class="btn-logout">
+                    Logout
+                </button>
+            </nav>
         </div>
-    </nav>
+    </header>
 
     <main class="container">
-        <section class="welcome-section">
-            <h1>Creator Studio</h1>
-            <p>Kelola film dan series yang tersedia di FlipPlay.</p>
+        <section class="welcome-section compact">
+            <span class="hero-eyebrow">Dashboard Pengelola Konten</span>
+            <h1>Creator <span class="accent">Studio</span></h1>
+            <p class="hero-subtitle">
+                Tambahkan film atau series baru, perbarui metadata, unggah poster thumbnail, dan kelola seluruh katalog FlipPlay.
+            </p>
         </section>
 
-        <section class="creator-section">
-            <h2 id="formTitle">Tambah Film Baru</h2>
-
-            <form id="mediaForm" enctype="multipart/form-data">
-
-                <div class="form-group">
-                    <label>Judul</label>
-                    <input
-                        type="text"
-                        name="title"
-                        placeholder="Masukkan judul film"
-                        required
-                    >
+        <div class="studio-layout">
+            <section class="creator-section creator-form-panel">
+                <div class="creator-section-header">
+                    <h2 id="formTitle">Tambah Film Baru</h2>
                 </div>
 
-                <div class="form-group">
-                    <label>Tipe</label>
-                    <select name="type" required>
-                        <option value="">Pilih tipe</option>
-                        <option value="movie">Movie</option>
-                        <option value="series">Series</option>
-                    </select>
+                <form id="mediaForm" enctype="multipart/form-data">
+                    <div class="form-group">
+                        <label for="mediaTitle">Judul</label>
+                        <input
+                            id="mediaTitle"
+                            type="text"
+                            name="title"
+                            placeholder="Masukkan judul film atau series"
+                            required
+                        >
+                    </div>
+
+                    <div class="form-row-2">
+                        <div class="form-group">
+                            <label for="mediaType">Tipe</label>
+                            <select id="mediaType" name="type" required>
+                                <option value="">Pilih tipe</option>
+                                <option value="movie">Movie</option>
+                                <option value="series">Series</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="mediaYear">Tahun Rilis</label>
+                            <input
+                                id="mediaYear"
+                                type="number"
+                                name="release_year"
+                                min="1888"
+                                max="2026"
+                                placeholder="2026"
+                                required
+                            >
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="mediaGenre">Genre</label>
+                        <input
+                            id="mediaGenre"
+                            type="text"
+                            name="genre"
+                            placeholder="Contoh: Action, Drama, Sci-Fi"
+                            required
+                        >
+                    </div>
+
+                    <div class="form-group">
+                        <label for="mediaDescription">Deskripsi</label>
+                        <textarea
+                            id="mediaDescription"
+                            name="description"
+                            rows="4"
+                            placeholder="Tulis sinopsis singkat film..."
+                        ></textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="mediaThumbnail">Thumbnail / Poster</label>
+                        <input
+                            id="mediaThumbnail"
+                            type="file"
+                            name="thumbnail"
+                            accept=".jpg,.jpeg,.png,.webp"
+                        >
+                        <small>Format JPG, PNG, atau WEBP. Maksimal 2 MB. Rasio ideal 2:3.</small>
+                    </div>
+
+                    <div id="currentThumbnail"></div>
+
+                    <p id="formMessage" class="form-message" role="alert"></p>
+
+                    <div class="form-actions">
+                        <button type="submit" id="submitButton" class="btn-primary">
+                            Simpan Film
+                        </button>
+
+                        <button
+                            type="button"
+                            id="cancelEditButton"
+                            class="btn-cancel"
+                            style="display: none;"
+                        >
+                            Batal Edit
+                        </button>
+                    </div>
+                </form>
+            </section>
+
+            <section class="creator-section">
+                <div class="creator-section-header">
+                    <h2>Daftar Katalog</h2>
+                    <p id="listMessage" class="status-pill">Memuat data film...</p>
                 </div>
 
-                <div class="form-group">
-                    <label>Genre</label>
-                    <input
-                        type="text"
-                        name="genre"
-                        placeholder="Contoh: Action"
-                        required
-                    >
-                </div>
-
-                <div class="form-group">
-                    <label>Tahun Rilis</label>
-                    <input
-                        type="number"
-                        name="release_year"
-                        min="1888"
-                        max="2026"
-                        placeholder="Contoh: 2025"
-                        required
-                    >
-                </div>
-
-                <div class="form-group">
-                    <label>Deskripsi</label>
-                    <textarea
-                        name="description"
-                        rows="4"
-                        placeholder="Masukkan deskripsi film"
-                    ></textarea>
-                </div>
-
-                <div class="form-group">
-                    <label>Thumbnail</label>
-                    <input
-                        type="file"
-                        name="thumbnail"
-                        accept=".jpg,.jpeg,.png,.webp"
-                    >
-                    <small>Format JPG, PNG, WEBP. Maksimal 2 MB.</small>
-                </div>
-
-                <div id="currentThumbnail"></div>
-
-                <p id="formMessage" class="form-message"></p>
-
-                <button type="submit" id="submitButton" class="btn-primary">
-                    Simpan Film
-                </button>
-
-                <button
-                    type="button"
-                    id="cancelEditButton"
-                    class="btn-cancel"
-                    style="display: none;"
-                >
-                    Batal Edit
-                </button>
-
-            </form>
-        </section>
-
-        <section class="creator-section">
-            <h2>Daftar Film</h2>
-
-            <p id="listMessage">Memuat data film...</p>
-
-            <div id="creatorMediaList" class="media-grid"></div>
-        </section>
+                <div id="creatorMediaList" class="media-grid creator-grid"></div>
+            </section>
+        </div>
     </main>
+
+    <footer class="site-footer">
+        <div class="site-footer-inner">
+            <span>&copy; 2026 FlipPlay — Creator Studio</span>
+            <span>Akses khusus akun Creator</span>
+        </div>
+    </footer>
+
+    <div id="toastContainer" class="toast-container" aria-live="polite"></div>
 
     <script src="js/config.js"></script>
     <script src="js/api.js"></script>

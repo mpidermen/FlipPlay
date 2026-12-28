@@ -1,41 +1,93 @@
-
 <!DOCTYPE html>
 <html lang="id">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Koleksi - FlipPlay</title>
+    <title>Koleksi Saya — FlipPlay</title>
     <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
 
-    <nav class="navbar">
-        <h2>FlipPlay</h2>
+    <header class="navbar">
+        <div class="navbar-inner">
+            <a href="index.html" class="brand" aria-label="FlipPlay Home">
+                <span class="brand-mark" aria-hidden="true">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M8 5.14v14l11-7-11-7z"/>
+                    </svg>
+                </span>
+                <span class="brand-wordmark">Flip<span>Play</span></span>
+            </a>
 
-        <div class="nav-menu">
-            <a href="index.html">Home</a>
-            <a href="collection.html">Koleksi</a>
+            <nav class="nav-menu" aria-label="Navigasi utama">
+                <a href="index.html">Home</a>
+                <a href="collection.html" class="active">Koleksi</a>
+                <a href="creator-studio.html" id="creatorMenu" style="display: none;">Creator Studio</a>
 
-            <button onclick="handleLogout()" class="btn-logout">
-                Logout
-            </button>
+                <button type="button" onclick="handleLogout()" class="btn-logout">
+                    Logout
+                </button>
+            </nav>
         </div>
-    </nav>
+    </header>
 
     <main class="container">
-        <section class="welcome-section">
-            <h1>Koleksi Saya</h1>
-            <p>Daftar film dan series yang kamu simpan.</p>
+        <section class="welcome-section compact">
+            <span class="hero-eyebrow">Daftar Tontonan Pribadi</span>
+            <h1>Koleksi <span class="accent">Saya</span></h1>
+            <p class="hero-subtitle">
+                Film dan series yang kamu simpan untuk ditonton kapan saja. Menghapus dari koleksi tidak menghapus film dari katalog utama.
+            </p>
         </section>
 
         <section>
-            <h2>Film Tersimpan</h2>
-
-            <p id="collectionMessage">Memuat koleksi...</p>
+            <div class="section-header">
+                <div>
+                    <h2>Film Tersimpan</h2>
+                </div>
+                <p id="collectionMessage" class="status-pill">Memuat koleksi...</p>
+            </div>
 
             <div id="collectionList" class="media-grid"></div>
         </section>
     </main>
+
+    <footer class="site-footer">
+        <div class="site-footer-inner">
+            <span>&copy; 2026 FlipPlay — Katalog Film &amp; Series</span>
+            <span>Koleksi pribadi tersinkronisasi aman</span>
+        </div>
+    </footer>
+
+    <div id="mediaDetailModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="detailModalTitle" aria-hidden="true">
+        <div class="modal-dialog">
+            <button type="button" class="modal-close" id="detailModalClose" aria-label="Tutup detail film">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <line x1="18" y1="6" x2="6" y2="18"></line>
+                    <line x1="6" y1="6" x2="18" y2="18"></line>
+                </svg>
+            </button>
+            <div class="modal-content-grid">
+                <div class="modal-poster-col" id="detailModalPoster"></div>
+                <div class="modal-info-col">
+                    <div class="modal-badges">
+                        <span class="modal-chip is-gold" id="detailModalType">MOVIE</span>
+                        <span class="modal-chip" id="detailModalGenre">—</span>
+                        <span class="modal-chip" id="detailModalYear">—</span>
+                    </div>
+                    <h2 class="modal-title" id="detailModalTitle">Judul Film</h2>
+                    <div class="modal-desc-label">Sinopsis</div>
+                    <p class="modal-description" id="detailModalDesc"></p>
+                    <div class="modal-actions">
+                        <button type="button" class="btn-delete" id="detailModalAction">Hapus dari Koleksi</button>
+                        <button type="button" class="btn-secondary" id="detailModalDismiss">Tutup</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="toastContainer" class="toast-container" aria-live="polite"></div>
 
     <script src="js/config.js"></script>
     <script src="js/api.js"></script>

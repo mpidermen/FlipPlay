@@ -1,4 +1,3 @@
-
 let editingMediaId = null;
 
 document.addEventListener("DOMContentLoaded", async () => {
@@ -25,13 +24,24 @@ document.addEventListener("DOMContentLoaded", async () => {
         localStorage.setItem("userData", JSON.stringify(user));
         localStorage.setItem("userRole", user.role);
 
-        document
-            .getElementById("mediaForm")
-            .addEventListener("submit", handleMediaSubmit);
+        const mediaForm = document.getElementById("mediaForm");
+        mediaForm.addEventListener("submit", handleMediaSubmit);
 
         document
             .getElementById("cancelEditButton")
             .addEventListener("click", resetMediaForm);
+
+        // Preview thumbnail langsung saat memilih file baru
+        const fileInput = mediaForm.elements["thumbnail"];
+        if (fileInput) {
+            fileInput.addEventListener("change", () => {
+                const file = fileInput.files && fileInput.files[0];
+                if (file) {
+                    const previewUrl = URL.createObjectURL(file);
+                    renderThumbnailPreview(previewUrl, "Preview thumbnail baru", file.name);
+                }
+            });
+        }
 
         loadCreatorMedia();
 
@@ -47,6 +57,88 @@ document.addEventListener("DOMContentLoaded", async () => {
 
 
 // ========================================
+// HELPER PREVIEW THUMBNAIL
+// ========================================
+
+function renderThumbnailPreview(src, heading, subtext = "") {
+    const currentThumbnail = document.getElementById("currentThumbnail");
+    if (!currentThumbnail) return;
+
+    currentThumbnail.innerHTML = "";
+    const wrap = document.createElement("div");
+    wrap.className = "thumbnail-preview-wrap";
+
+    const image = document.createElement("img");
+    image.src = src;
+    image.alt = heading;
+
+    const info = document.createElement("div");
+    info.className = "thumbnail-preview-label";
+    const strong = document.createElement("strong");
+    strong.textContent = heading;
+    info.appendChild(strong);
+    if (subtext) {
+        const span = document.createElement("span");
+        span.textContent = subtext;
+        info.appendChild(span);
+    }
+
+    wrap.append(image, info);
+    currentThumbnail.appendChild(wrap);
+}
+
+
+// ========================================
+// POSTER DENGAN FALLBACK
+// ========================================
+
+function createCreatorPoster(item) {
+    const wrap = document.createElement("div");
+    wrap.className = "poster-wrap";
+
+    const badge = document.createElement("span");
+    badge.className = "poster-badge";
+    badge.textContent = (item.type || "movie").toUpperCase();
+
+    const makeFallback = () => {
+        const fallback = document.createElement("div");
+        fallback.className = "poster-fallback";
+        fallback.innerHTML = `
+            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="2" y="2" width="20" height="20" rx="2.18" ry="2.18"></rect>
+                <line x1="7" y1="2" x2="7" y2="22"></line>
+                <line x1="17" y1="2" x2="17" y2="22"></line>
+                <line x1="2" y1="12" x2="22" y2="12"></line>
+            </svg>
+        `;
+        const label = document.createElement("span");
+        label.textContent = item.title || "FlipPlay";
+        fallback.appendChild(label);
+        return fallback;
+    };
+
+    if (item.thumbnail_url) {
+        const image = document.createElement("img");
+        image.src = item.thumbnail_url;
+        image.alt = item.title || "Poster film";
+        image.loading = "lazy";
+        image.addEventListener("error", () => {
+            image.replaceWith(makeFallback());
+        });
+        wrap.appendChild(image);
+    } else {
+        wrap.appendChild(makeFallback());
+    }
+
+    const overlay = document.createElement("div");
+    overlay.className = "poster-overlay";
+    wrap.append(overlay, badge);
+
+    return wrap;
+}
+
+
+// ========================================
 // MENGAMBIL DAFTAR FILM
 // ========================================
 
@@ -57,35 +149,68 @@ async function loadCreatorMedia() {
     listMessage.textContent = "Memuat data film...";
     mediaList.innerHTML = "";
 
+    for (let i = 0; i < 4; i++) {
+        const skel = document.createElement("div");
+        skel.className = "skeleton-card";
+        skel.innerHTML = `
+            <div class="skeleton-poster"></div>
+            <div class="skeleton-body">
+                <div class="skeleton-line"></div>
+                <div class="skeleton-line short"></div>
+                <div class="skeleton-line btn"></div>
+            </div>
+        `;
+        mediaList.appendChild(skel);
+    }
+
     try {
         const result = await apiFetch("/media");
 
         // Laravel Resource Collection mengembalikan data di dalam property data.
         const media = result.data || [];
+        mediaList.innerHTML = "";
 
         listMessage.textContent = media.length
-            ? `Ditemukan ${media.length} film.`
-            : "Belum ada film yang tersedia.";
+            ? `${media.length} judul tersedia`
+            : "Belum ada film";
+
+        if (media.length === 0) {
+            const emptyBox = document.createElement("div");
+            emptyBox.className = "state-panel";
+            emptyBox.innerHTML = `
+                <h3>Belum ada film di katalog</h3>
+                <p>Gunakan formulir di samping untuk menambahkan film atau series pertamamu.</p>
+            `;
+            mediaList.appendChild(emptyBox);
+            return;
+        }
 
         media.forEach(item => {
-            const card = document.createElement("div");
+            const card = document.createElement("article");
             card.className = "media-card";
 
-            if (item.thumbnail_url) {
-                const image = document.createElement("img");
-                image.src = item.thumbnail_url;
-                image.alt = item.title;
-                card.appendChild(image);
-            }
+            const poster = createCreatorPoster(item);
+
+            const body = document.createElement("div");
+            body.className = "media-card-body";
 
             const title = document.createElement("h3");
             title.textContent = item.title;
 
-            const details = document.createElement("p");
-            details.textContent =
-                `${item.type} | ${item.genre} | ${item.release_year}`;
+            const meta = document.createElement("div");
+            meta.className = "media-meta";
+            const genreSpan = document.createElement("span");
+            genreSpan.textContent = item.genre || "Umum";
+            const dotSpan = document.createElement("span");
+            dotSpan.className = "dot";
+            dotSpan.textContent = "•";
+            const yearSpan = document.createElement("span");
+            yearSpan.className = "year";
+            yearSpan.textContent = item.release_year || "—";
+            meta.append(genreSpan, dotSpan, yearSpan);
 
             const description = document.createElement("p");
+            description.className = "media-desc";
             description.textContent =
                 item.description || "Tidak ada deskripsi.";
 
@@ -93,13 +218,15 @@ async function loadCreatorMedia() {
             actions.className = "media-actions";
 
             const editButton = document.createElement("button");
+            editButton.type = "button";
             editButton.textContent = "Edit";
-            editButton.className = "btn-edit";
+            editButton.className = "btn-edit is-blue";
             editButton.addEventListener("click", () => {
                 editMedia(item);
             });
 
             const deleteButton = document.createElement("button");
+            deleteButton.type = "button";
             deleteButton.textContent = "Hapus";
             deleteButton.className = "btn-delete";
             deleteButton.addEventListener("click", () => {
@@ -107,13 +234,21 @@ async function loadCreatorMedia() {
             });
 
             actions.append(editButton, deleteButton);
-            card.append(title, details, description, actions);
+            body.append(title, meta, description, actions);
+            card.append(poster, body);
             mediaList.appendChild(card);
         });
 
     } catch (error) {
-        listMessage.textContent =
-            error.message || "Gagal mengambil data film.";
+        listMessage.textContent = "Gagal memuat data";
+        mediaList.innerHTML = "";
+        const errorBox = document.createElement("div");
+        errorBox.className = "state-panel";
+        errorBox.innerHTML = `
+            <h3>Gagal mengambil data film</h3>
+            <p>${error.message || "Terjadi kesalahan saat menghubungi server."}</p>
+        `;
+        mediaList.appendChild(errorBox);
 
         console.error(error);
     }
@@ -140,40 +275,53 @@ async function handleMediaSubmit(event) {
 
     submitButton.disabled = true;
     submitButton.textContent = "Menyimpan...";
+    formMessage.className = "form-message";
     formMessage.textContent = "";
 
     try {
-        let result;
-
         if (editingMediaId === null) {
             // CREATE
-            result = await apiFetch("/media", {
+            await apiFetch("/media", {
                 method: "POST",
                 body: formData
             });
 
-            alert("Film berhasil ditambahkan!");
+            resetMediaForm();
+            formMessage.className = "form-message is-success";
+            formMessage.textContent = "Film berhasil ditambahkan ke katalog!";
+            if (typeof showToast === "function") {
+                showToast("Film berhasil ditambahkan!", "success");
+            }
 
         } else {
             // UPDATE
-            result = await apiFetch(`/media/${editingMediaId}`, {
+            await apiFetch(`/media/${editingMediaId}`, {
                 method: "POST",
                 body: formData
             });
 
-            alert("Film berhasil diperbarui!");
+            resetMediaForm();
+            formMessage.className = "form-message is-success";
+            formMessage.textContent = "Film berhasil diperbarui!";
+            if (typeof showToast === "function") {
+                showToast("Film berhasil diperbarui!", "success");
+            }
         }
 
-        resetMediaForm();
         loadCreatorMedia();
 
     } catch (error) {
-        if (error.errors) {
+        formMessage.className = "form-message";
+        if (error.errors && Object.keys(error.errors).length > 0) {
             const messages = Object.values(error.errors).flat();
             formMessage.textContent = messages.join(" ");
         } else {
             formMessage.textContent =
                 error.message || "Gagal menyimpan film.";
+        }
+
+        if (typeof showToast === "function") {
+            showToast(error.message || "Gagal menyimpan film.", "error");
         }
 
         console.error(error);
@@ -201,28 +349,23 @@ function editMedia(item) {
     form.elements["release_year"].value = item.release_year;
     form.elements["description"].value = item.description || "";
 
-    document.getElementById("formTitle").textContent =
-        "Edit Film";
+    document.getElementById("formTitle").textContent = "Edit Film";
+    document.getElementById("submitButton").textContent = "Update Film";
+    document.getElementById("cancelEditButton").style.display = "inline-flex";
 
-    document.getElementById("submitButton").textContent =
-        "Update Film";
+    const formMessage = document.getElementById("formMessage");
+    formMessage.className = "form-message is-info";
+    formMessage.textContent = `Mode edit aktif untuk "${item.title}".`;
 
-    document.getElementById("cancelEditButton").style.display =
-        "inline-block";
-
-    const currentThumbnail =
-        document.getElementById("currentThumbnail");
-
+    const currentThumbnail = document.getElementById("currentThumbnail");
     currentThumbnail.innerHTML = "";
 
     if (item.thumbnail_url) {
-        const image = document.createElement("img");
-        image.src = item.thumbnail_url;
-        image.alt = "Thumbnail saat ini";
-        image.style.width = "120px";
-        image.style.marginTop = "10px";
-
-        currentThumbnail.appendChild(image);
+        renderThumbnailPreview(
+            item.thumbnail_url,
+            "Thumbnail saat ini",
+            "Pilih file baru jika ingin mengganti poster."
+        );
     }
 
     window.scrollTo({
@@ -240,18 +383,14 @@ function resetMediaForm() {
     editingMediaId = null;
 
     document.getElementById("mediaForm").reset();
-
-    document.getElementById("formTitle").textContent =
-        "Tambah Film Baru";
-
-    document.getElementById("submitButton").textContent =
-        "Simpan Film";
-
-    document.getElementById("cancelEditButton").style.display =
-        "none";
-
+    document.getElementById("formTitle").textContent = "Tambah Film Baru";
+    document.getElementById("submitButton").textContent = "Simpan Film";
+    document.getElementById("cancelEditButton").style.display = "none";
     document.getElementById("currentThumbnail").innerHTML = "";
-    document.getElementById("formMessage").textContent = "";
+
+    const formMessage = document.getElementById("formMessage");
+    formMessage.className = "form-message";
+    formMessage.textContent = "";
 }
 
 
@@ -273,12 +412,22 @@ async function deleteMedia(id) {
             method: "DELETE"
         });
 
-        alert("Film berhasil dihapus!");
+        if (editingMediaId === id) {
+            resetMediaForm();
+        }
+
+        if (typeof showToast === "function") {
+            showToast("Film berhasil dihapus!", "success");
+        }
 
         loadCreatorMedia();
 
     } catch (error) {
-        alert(error.message || "Gagal menghapus film.");
+        if (typeof showToast === "function") {
+            showToast(error.message || "Gagal menghapus film.", "error");
+        } else {
+            alert(error.message || "Gagal menghapus film.");
+        }
         console.error(error);
     }
 }
