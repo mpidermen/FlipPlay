@@ -1,6 +1,6 @@
 # FlipPlay
 
-FlipPlay adalah aplikasi web katalog dan koleksi film. Pengguna dapat melihat daftar film, membuat akun, login, dan menyimpan film ke koleksi pribadi. Pengguna dengan role `creator` dapat mengelola data film melalui halaman Creator Studio.
+FlipPlay adalah aplikasi web katalog dan koleksi film. Pengguna dapat menjelajahi daftar film dan series, membuat akun, login, serta menyimpan judul ke koleksi pribadi. Pengguna dengan role `creator` memiliki akses ke Creator Studio untuk mengelola data film.
 
 ## Teknologi
 
@@ -8,18 +8,33 @@ FlipPlay adalah aplikasi web katalog dan koleksi film. Pengguna dapat melihat da
 - **Autentikasi API:** JWT (`tymon/jwt-auth`)
 - **Database:** MySQL
 - **Frontend:** HTML, CSS, dan JavaScript (Vanilla)
-- **Penyimpanan gambar:** Laravel Storage (disk `public`)
+- **Penyimpanan thumbnail:** Laravel Storage (disk `public`)
 
-## Fitur
+## Fitur aplikasi
 
-- Registrasi, login, dan logout.
-- Autentikasi menggunakan token JWT.
-- Pengaturan akses berdasarkan role `user` dan `creator`.
-- Menampilkan daftar dan detail film.
-- Creator dapat menambah, mengedit, dan menghapus film.
-- Creator dapat mengunggah thumbnail film.
-- Pengguna dapat menambahkan film ke koleksi dan menghapusnya dari koleksi.
-- Penanganan respons API seperti 401, 403, dan validasi 422.
+### Pengguna
+
+- Registrasi akun dengan nama, email, password, dan konfirmasi password.
+- Login dan logout menggunakan autentikasi JWT.
+- Melihat katalog film dan series beserta thumbnail, genre, tahun rilis, dan deskripsi.
+- Menambahkan film ke koleksi pribadi.
+- Melihat daftar film yang tersimpan di halaman Koleksi.
+- Menghapus film dari koleksi pribadi.
+
+### Creator
+
+- Mengakses halaman Creator Studio (khusus role `creator`).
+- Menambahkan film atau series dengan judul, tipe, genre, tahun rilis, deskripsi, dan thumbnail.
+- Mengedit informasi film yang sudah tersedia.
+- Mengganti thumbnail ketika mengedit film.
+- Menghapus film dari katalog.
+
+### Penanganan akses dan error
+
+- Token JWT dikirim melalui header `Authorization: Bearer <token>`.
+- Halaman yang membutuhkan login memeriksa sesi pengguna.
+- Halaman Creator Studio memeriksa role dari backend.
+- Aplikasi menangani sesi tidak valid/kedaluwarsa (401), akses ditolak (403), dan kesalahan validasi (422).
 
 ## Struktur proyek
 
@@ -62,11 +77,9 @@ Pastikan perangkat sudah memiliki:
 - Visual Studio Code.
 - Ekstensi **Live Server** pada Visual Studio Code untuk menjalankan frontend statis.
 
-## Cara menjalankan backend
+## Instalasi dan konfigurasi
 
 ### 1. Clone repository
-
-Jika repository belum ada di komputer:
 
 ```bash
 git clone https://github.com/mpidermen/FlipPlay.git
@@ -81,7 +94,7 @@ Jika folder proyek sudah tersedia, buka terminal pada folder proyek tersebut.
 composer install
 ```
 
-### 3. Buat file konfigurasi environment
+### 3. Buat file environment
 
 Salin `.env.example` menjadi `.env`.
 
@@ -97,9 +110,9 @@ Command Prompt:
 copy .env.example .env
 ```
 
-### 4. Atur koneksi database
+### 4. Siapkan database MySQL
 
-Buat database MySQL dengan nama `flipplay_db`, kemudian ubah bagian database di file `.env` menjadi sesuai konfigurasi MySQL lokal:
+Buat database dengan nama `flipplay_db`, kemudian sesuaikan konfigurasi database di file `.env`:
 
 ```env
 APP_NAME=FlipPlay
@@ -115,9 +128,9 @@ DB_USERNAME=root
 DB_PASSWORD=
 ```
 
-Sesuaikan `DB_USERNAME` dan `DB_PASSWORD` dengan konfigurasi MySQL di perangkat masing-masing. Contoh di atas menggunakan user `root` tanpa password, yang umum pada konfigurasi Laragon lokal.
+Sesuaikan username dan password dengan konfigurasi MySQL di perangkat masing-masing. Contoh di atas menggunakan user `root` tanpa password, yang umum pada konfigurasi Laragon lokal.
 
-> Catatan: `.env.example` pada repository saat ini menggunakan SQLite sebagai konfigurasi bawaan. Untuk menjalankan proyek dengan database MySQL, ubah konfigurasi `.env` seperti contoh di atas.
+> **Catatan:** `.env.example` pada repository menggunakan SQLite sebagai konfigurasi bawaan. Jika menjalankan aplikasi dengan MySQL, ubah konfigurasi `.env` seperti contoh di atas.
 
 ### 5. Generate application key dan JWT secret
 
@@ -132,31 +145,25 @@ php artisan jwt:secret
 php artisan migrate --seed
 ```
 
-Perintah tersebut membuat tabel berdasarkan migration dan menjalankan `DatabaseSeeder`, yang memanggil `UserSeeder` untuk memasukkan data akun demo.
+Perintah ini membuat tabel database dan menjalankan data awal, termasuk seeder akun demo.
 
-Jika database berisi data yang masih diperlukan, jangan menggunakan `migrate:fresh` karena perintah tersebut menghapus seluruh tabel sebelum membuatnya kembali.
+> Jangan gunakan `php artisan migrate:fresh` jika database berisi data yang masih diperlukan karena perintah tersebut menghapus seluruh tabel sebelum membuatnya kembali.
 
-### 7. Buat symbolic link untuk file upload
+### 7. Buat symbolic link untuk thumbnail
 
 ```bash
 php artisan storage:link
 ```
 
-Perintah ini membuat akses publik ke file yang disimpan pada Laravel Storage, termasuk thumbnail film.
+Perintah ini memungkinkan file yang disimpan pada Laravel Storage disk `public` diakses melalui URL publik.
 
-### 8. Jalankan server Laravel
+### 8. Jalankan backend
 
 ```bash
 php artisan serve
 ```
 
-Secara default backend berjalan di:
-
-```text
-http://127.0.0.1:8000
-```
-
-Base URL API:
+Backend secara default berjalan di `http://127.0.0.1:8000` dan API tersedia di:
 
 ```text
 http://127.0.0.1:8000/api
@@ -164,54 +171,140 @@ http://127.0.0.1:8000/api
 
 Biarkan terminal backend tetap berjalan selama aplikasi digunakan.
 
-## Cara menjalankan frontend
+## Menjalankan frontend
 
-Frontend FlipPlay menggunakan HTML, CSS, dan JavaScript biasa, sehingga tidak memerlukan proses build npm.
+Frontend menggunakan HTML, CSS, dan JavaScript biasa sehingga tidak memerlukan proses build npm.
 
-1. Buka folder proyek `FlipPlay` di Visual Studio Code.
+1. Buka folder `FlipPlay` di Visual Studio Code.
 2. Pastikan backend Laravel sudah berjalan.
 3. Buka folder `frontend`.
 4. Klik kanan file `index.html`.
 5. Pilih **Open with Live Server**.
-6. Browser akan membuka halaman frontend melalui alamat Live Server.
+6. Browser akan membuka aplikasi melalui alamat Live Server.
 
-Halaman yang tersedia:
-
-- `index.html` — halaman utama.
-- `login.html` — halaman login.
-- `register.html` — halaman registrasi.
-- `creator-studio.html` — halaman pengelolaan film untuk Creator.
-- `collection.html` — halaman koleksi film pengguna.
-
-### Konfigurasi alamat API
-
-Alamat backend diatur melalui `frontend/js/config.js`:
+Alamat API frontend diatur melalui `frontend/js/config.js`:
 
 ```javascript
 const API_BASE_URL = "http://127.0.0.1:8000/api";
 ```
 
-Jika backend berjalan pada host atau port yang berbeda, sesuaikan nilai tersebut. Pastikan alamat ini dapat diakses oleh browser frontend.
+Jika backend berjalan pada host atau port berbeda, sesuaikan nilai tersebut. Pastikan browser dapat mengakses alamat API yang dikonfigurasi.
+
+Halaman frontend:
+
+| Halaman | Fungsi |
+|---|---|
+| `index.html` | Katalog film dan series |
+| `login.html` | Form login |
+| `register.html` | Form registrasi |
+| `collection.html` | Koleksi pribadi pengguna |
+| `creator-studio.html` | Pengelolaan katalog oleh Creator |
+
+## Panduan penggunaan fitur
+
+### 1. Membuat akun baru
+
+1. Buka halaman `register.html` melalui browser.
+2. Isi nama, email, password, dan konfirmasi password.
+3. Pastikan password dan konfirmasi password sama. Password minimal 6 karakter.
+4. Klik **Daftar**.
+5. Jika registrasi berhasil, aplikasi menyimpan token dan data akun, lalu mengarahkan pengguna ke halaman Home.
+
+Akun yang dibuat melalui formulir registrasi mendapatkan role `user`, bukan `creator`.
+
+### 2. Login
+
+1. Buka halaman `login.html`.
+2. Masukkan email dan password yang telah didaftarkan.
+3. Klik **Login**.
+4. Jika data benar, aplikasi menyimpan token JWT dan informasi pengguna di browser, kemudian membuka halaman Home.
+
+Jika sesi sebelumnya kedaluwarsa, aplikasi menampilkan pesan agar pengguna login kembali.
+
+### 3. Melihat katalog film dan series
+
+1. Setelah login, buka halaman **Home**.
+2. Katalog ditampilkan dalam bentuk kartu.
+3. Setiap kartu dapat menampilkan thumbnail, judul, tipe, genre, tahun rilis, dan deskripsi.
+4. Jika katalog belum memiliki data, halaman menampilkan informasi bahwa belum ada film.
+
+Katalog dapat dibaca oleh pengguna yang sudah login.
+
+### 4. Menambahkan film ke koleksi
+
+1. Pada halaman **Home**, pilih film yang ingin disimpan.
+2. Klik tombol **Simpan ke Koleksi** pada kartu film.
+3. Jika berhasil, aplikasi menampilkan pesan bahwa film telah ditambahkan.
+4. Jika film sudah pernah disimpan, aplikasi memberi tahu bahwa film tersebut sudah ada di koleksi.
+
+### 5. Melihat dan menghapus koleksi
+
+1. Klik menu **Koleksi** pada navigasi.
+2. Halaman **Koleksi Saya** menampilkan film dan series yang telah disimpan oleh akun yang sedang login.
+3. Untuk menghapus salah satu judul, klik **Hapus dari Koleksi**.
+4. Konfirmasikan penghapusan pada dialog yang muncul.
+5. Daftar koleksi akan dimuat kembali setelah penghapusan berhasil.
+
+Penghapusan dari koleksi hanya menghapus hubungan film dengan koleksi pengguna, bukan menghapus film dari katalog.
+
+### 6. Mengelola film melalui Creator Studio
+
+Fitur ini hanya dapat digunakan oleh akun dengan role `creator`.
+
+1. Login menggunakan akun Creator.
+2. Buka menu **Creator Studio** pada navigasi Home.
+3. Untuk menambahkan film, isi judul, tipe (Movie atau Series), genre, tahun rilis, dan deskripsi.
+4. Pilih thumbnail jika tersedia. Format yang diterima adalah JPG, JPEG, PNG, atau WEBP dengan ukuran maksimal 2 MB.
+5. Klik **Simpan Film**. Film yang berhasil disimpan akan muncul pada daftar film di Creator Studio dan katalog.
+6. Untuk mengubah data, klik **Edit** pada kartu film. Form akan terisi dengan data saat ini. Ubah informasi yang diperlukan, lalu klik **Update Film**.
+7. Untuk membatalkan proses edit, klik **Batal Edit**.
+8. Untuk menghapus film dari katalog, klik **Hapus** pada kartu film dan konfirmasikan tindakan tersebut.
+
+Perubahan katalog oleh Creator berlaku pada data film di aplikasi, bukan hanya pada daftar pribadi Creator.
+
+### 7. Logout
+
+1. Klik tombol **Logout** pada navigasi.
+2. Aplikasi mengirim permintaan logout ke backend.
+3. Token dan data pengguna di browser dihapus.
+4. Browser diarahkan kembali ke halaman login.
 
 ## Akun demo
 
-File `database/seeders/UserSeeder.php` mendefinisikan akun berikut:
+Akun berikut didefinisikan pada `database/seeders/UserSeeder.php`:
 
-| Role yang ditetapkan seeder | Email | Password |
+| Role yang dimaksud seeder | Email | Password |
 |---|---|---|
-| Creator | bagas@gmail.com | password123 |
-| User | dila@gmail.com | password123 |
-| User | rendi@gmail.com | password123 |
+| Creator | `bagas@gmail.com` | `password123` |
+| User | `dila@gmail.com` | `password123` |
+| User | `rendi@gmail.com` | `password123` |
 
-Akun tersebut dimasukkan ketika menjalankan:
+Akun demo dibuat melalui:
 
 ```bash
 php artisan db:seed
 ```
 
-**Penting sebelum demo:** definisi akun di seeder menunjukkan role yang dimaksud, tetapi pastikan kolom `role` tersedia pada tabel `users` dan nilai role benar-benar tersimpan. Pada kode model `app/Models/User.php` saat dokumentasi ini dibuat, properti `$fillable` belum mencantumkan `role`. Karena itu, akun Creator perlu diuji dengan login dan akses Creator Studio sebelum dipakai presentasi. Jangan menganggap akun Creator siap digunakan hanya karena seeder sudah dijalankan.
+**Penting: verifikasi akun Creator sebelum demo.** Pada source code model `app/Models/User.php` saat README ini diperbarui, properti `$fillable` hanya mencantumkan `name`, `email`, dan `password`, belum mencantumkan `role`. Sementara itu, `UserSeeder.php` mengisi atribut `role` melalui `User::updateOrCreate()`. Akibat mass assignment, role Creator berpotensi tidak tersimpan dan akun demo tersebut dapat terbentuk sebagai role default `user`.
 
-Registrasi melalui halaman aplikasi menetapkan role awal sebagai `user`.
+Untuk memastikan fitur Creator Studio dapat didemokan, periksa nilai kolom `role` pada tabel `users` setelah seeder dijalankan dan uji login akun Creator. Perbaikan model yang diperlukan adalah memasukkan `role` ke daftar `$fillable` pada `app/Models/User.php`, kemudian jalankan kembali seeder:
+
+```php
+protected $fillable = [
+    'name',
+    'email',
+    'password',
+    'role',
+];
+```
+
+Setelah memperbaiki model, jalankan:
+
+```bash
+php artisan db:seed --class=UserSeeder
+```
+
+Registrasi melalui aplikasi tetap menetapkan role awal sebagai `user`.
 
 ## Ringkasan endpoint API
 
@@ -230,7 +323,7 @@ Registrasi melalui halaman aplikasi menetapkan role awal sebagai `user`.
 | GET | `/api/users/{userId}/collection` | Mengambil koleksi pengguna |
 | DELETE | `/api/users/{userId}/collection/{mediaId}` | Menghapus film dari koleksi |
 
-Endpoint yang memerlukan autentikasi harus menyertakan header:
+Endpoint yang membutuhkan autentikasi menggunakan header:
 
 ```http
 Authorization: Bearer <JWT_TOKEN>
@@ -243,15 +336,25 @@ Accept: application/json
 - **201:** Data berhasil dibuat, misalnya registrasi atau penambahan film.
 - **401:** Autentikasi gagal atau token tidak valid/kedaluwarsa.
 - **403:** Pengguna tidak memiliki izin untuk mengakses fitur.
+- **409:** Konflik data, misalnya film sudah ada di koleksi.
 - **422:** Data yang dikirim tidak lolos validasi.
+
+## Troubleshooting
+
+- **Koneksi API gagal:** Pastikan `php artisan serve` masih berjalan dan `API_BASE_URL` di `frontend/js/config.js` sesuai dengan alamat backend.
+- **Database tidak ditemukan:** Pastikan database `flipplay_db` sudah dibuat dan konfigurasi `.env` benar.
+- **Tabel belum tersedia:** Jalankan `php artisan migrate --seed`.
+- **Thumbnail tidak tampil:** Pastikan sudah menjalankan `php artisan storage:link`.
+- **Tidak bisa membuka Creator Studio:** Pastikan akun memiliki nilai role `creator` pada database. Periksa catatan akun demo di atas.
+- **Sesi berakhir:** Login kembali melalui halaman Login.
 
 ## Catatan keamanan
 
 - Jangan mengunggah file `.env` ke repository.
 - Jangan menggunakan password akun demo untuk akun pribadi atau produksi.
 - Ganti kredensial demo sebelum aplikasi dipublikasikan.
-- Gunakan konfigurasi `APP_DEBUG=false` dan kredensial database yang aman untuk lingkungan produksi.
+- Gunakan `APP_DEBUG=false` dan kredensial database yang aman untuk lingkungan produksi.
 
 ## Pengembang
 
-Proyek FlipPlay dikembangkan sebagai proyek pembelajaran integrasi frontend dengan REST API menggunakan Laravel dan JavaScript.
+FlipPlay dikembangkan sebagai proyek pembelajaran integrasi frontend dengan REST API menggunakan Laravel dan JavaScript.
