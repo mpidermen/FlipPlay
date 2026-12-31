@@ -12,6 +12,7 @@ document.addEventListener("DOMContentLoaded", async () => {
 
     initCatalogControls();
     initDetailModal();
+    initReviewSection();
 
     try {
         // Memvalidasi token dan mengambil data user dari backend.
@@ -493,6 +494,9 @@ function openMediaDetail(item) {
     }
 
     modal.classList.add("is-open");
+    editingReviewId = null;
+    resetReviewForm();
+    loadReviews(item.id);
     modal.setAttribute("aria-hidden", "false");
     document.body.style.overflow = "hidden";
 }
@@ -505,4 +509,267 @@ function closeMediaDetail() {
     modal.setAttribute("aria-hidden", "true");
     document.body.style.overflow = "";
     activeDetailItem = null;
+}
+
+
+// ========================================
+// REVIEW MEDIA
+// ========================================
+
+let reviewCache = [];
+let editingReviewId = null;
+
+function getCurrentUserId() {
+    const user = JSON.parse(localStorage.getItem("userData") || "null");
+    return user ? Number(user.id) : null;
+}
+
+function formatReviewDate(value) {
+    if (!value) return "Baru saja";
+    const date = new Date(value);
+    if (Number.isNaN(date.getTime())) return "Baru saja";
+    return new Intl.DateTimeFormat("id-ID", {
+        dateStyle: "medium",
+        timeStyle: "short"
+    }).format(date);
+}
+
+function initReviewSection() {
+    const form = document.getElementById("reviewForm");
+    const list = document.getElementById("reviewList");
+
+    if (form) {
+        form.addEventListener("submit", submitReview);
+    }
+
+    if (list) {
+        list.addEventListener("click", async (event) => {
+            const editButton = event.target.closest("[data-review-edit]");
+            const deleteButton = event.target.closest("[data-review-delete]");
+
+            if (editButton) {
+                startEditReview(Number(editButton.dataset.reviewEdit));
+            }
+
+            if (deleteButton) {
+                await deleteReview(Number(deleteButton.dataset.reviewDelete));
+            }
+        });
+    }
+
+    const cancelButton = document.getElementById("reviewCancelEdit");
+    if (cancelButton) {
+        cancelButton.addEventListener("click", resetReviewForm);
+    }
+}
+
+async function loadReviews(mediaId) {
+    const list = document.getElementById("reviewList");
+    const count = document.getElementById("reviewCount");
+    if (!list) return;
+
+    list.innerHTML = '<div class="review-state">Memuat review...</div>';
+
+    try {
+        const result = await apiFetch(`/media/${mediaId}/reviews`);
+        reviewCache = Array.isArray(result.data) ? result.data : [];
+        renderReviews();
+
+        if (count) {
+            count.textContent = `${reviewCache.length} review`;
+        }
+    } catch (error) {
+        list.innerHTML = '<div class="review-state is-error">Review gagal dimuat. Silakan coba lagi.</div>';
+        console.error("Gagal memuat review:", error);
+    }
+}
+
+function renderReviews() {
+    const list = document.getElementById("reviewList");
+    const count = document.getElementById("reviewCount");
+    const form = document.getElementById("reviewForm");
+    if (!list) return;
+
+    const currentUserId = getCurrentUserId();
+    const ownReview = reviewCache.find(review => Number(review.user_id) === currentUserId);
+
+    if (count) count.textContent = `${reviewCache.length} review`;
+
+    if (form) {
+        const textarea = form.querySelector('[name="review"]');
+        const submit = form.querySelector('button[type="submit"]');
+        const hint = document.getElementById("reviewFormHint");
+
+        if (ownReview && !editingReviewId) {
+            form.classList.add("is-hidden");
+            if (hint) hint.textContent = "Kamu sudah memberikan review untuk judul ini.";
+        } else {
+            form.classList.remove("is-hidden");
+            if (hint) hint.textContent = editingReviewId
+                ? "Perbarui review kamu (10–500 karakter)."
+                : "Bagikan pendapatmu tentang film atau series ini (10–500 karakter).";
+        }
+        if (textarea && !editingReviewId) textarea.value = "";
+        if (submit) submit.textContent = editingReviewId ? "Simpan Perubahan" : "Kirim Review";
+    }
+
+    list.innerHTML = "";
+
+    if (reviewCache.length === 0) {
+        const empty = document.createElement("div");
+        empty.className = "review-state";
+        empty.textContent = "Belum ada review. Jadilah yang pertama memberikan pendapat!";
+        list.appendChild(empty);
+        return;
+    }
+
+    reviewCache.forEach(review => {
+        const isOwner = currentUserId !== null && Number(review.user_id) === currentUserId;
+        const card = document.createElement("article");
+        card.className = "review-card";
+
+        const top = document.createElement("div");
+        top.className = "review-card-top";
+
+        const identity = document.createElement("div");
+        identity.className = "review-identity";
+
+        const avatar = document.createElement("span");
+        avatar.className = "review-avatar";
+        const name = (review.user && review.user.name) ? review.user.name : "Pengguna";
+        avatar.textContent = name.trim().charAt(0).toUpperCase() || "P";
+
+        const meta = document.createElement("div");
+        meta.className = "review-meta";
+        const author = document.createElement("strong");
+        author.textContent = name;
+        const date = document.createElement("span");
+        date.textContent = formatReviewDate(review.updated_at || review.created_at);
+        meta.append(author, date);
+        identity.append(avatar, meta);
+        top.appendChild(identity);
+
+        const content = document.createElement("p");
+        content.className = "review-text";
+        content.textContent = review.review || "";
+
+        card.append(top, content);
+
+        if (isOwner) {
+            const actions = document.createElement("div");
+            actions.className = "review-actions";
+
+            const edit = document.createElement("button");
+            edit.type = "button";
+            edit.className = "review-action-edit";
+            edit.textContent = "Edit";
+            edit.dataset.reviewEdit = review.id;
+
+            const remove = document.createElement("button");
+            remove.type = "button";
+            remove.className = "review-action-delete";
+            remove.textContent = "Hapus";
+            remove.dataset.reviewDelete = review.id;
+
+            actions.append(edit, remove);
+            card.appendChild(actions);
+        }
+
+        list.appendChild(card);
+    });
+}
+
+async function submitReview(event) {
+    event.preventDefault();
+    if (!activeDetailItem) return;
+
+    const form = event.currentTarget;
+    const textarea = form.querySelector('[name="review"]');
+    const submit = form.querySelector('button[type="submit"]');
+    const reviewText = textarea.value.trim();
+
+    if (reviewText.length < 10 || reviewText.length > 500) {
+        showToast("Review harus berisi 10–500 karakter.", "warning");
+        textarea.focus();
+        return;
+    }
+
+    submit.disabled = true;
+    try {
+        const isEditing = Boolean(editingReviewId);
+        const endpoint = isEditing
+            ? `/reviews/${editingReviewId}`
+            : `/media/${activeDetailItem.id}/reviews`;
+
+        await apiFetch(endpoint, {
+            method: isEditing ? "PUT" : "POST",
+            body: JSON.stringify({ review: reviewText })
+        });
+
+        editingReviewId = null;
+        textarea.value = "";
+        await loadReviews(activeDetailItem.id);
+        showToast(isEditing ? "Review berhasil diperbarui." : "Review berhasil dikirim.", "success");
+    } catch (error) {
+        if (error.status === 409) {
+            showToast("Kamu sudah memberikan review untuk judul ini.", "warning");
+        } else if (error.status === 422) {
+            const validationMessages = error.errors ? Object.values(error.errors).flat() : [];
+            showToast(validationMessages.join(" ") || error.message, "warning");
+        } else {
+            showToast(error.message || "Gagal menyimpan review.", "error");
+        }
+        console.error("Gagal menyimpan review:", error);
+    } finally {
+        submit.disabled = false;
+        renderReviews();
+    }
+}
+
+function startEditReview(reviewId) {
+    const review = reviewCache.find(item => Number(item.id) === reviewId);
+    if (!review) return;
+
+    editingReviewId = reviewId;
+    const form = document.getElementById("reviewForm");
+    const textarea = form && form.querySelector('[name="review"]');
+    const cancelButton = document.getElementById("reviewCancelEdit");
+
+    if (form) form.classList.remove("is-hidden");
+    if (textarea) {
+        textarea.value = review.review || "";
+        textarea.focus();
+    }
+    if (cancelButton) cancelButton.classList.remove("is-hidden");
+
+    const submit = form && form.querySelector('button[type="submit"]');
+    if (submit) submit.textContent = "Simpan Perubahan";
+
+    const hint = document.getElementById("reviewFormHint");
+    if (hint) hint.textContent = "Perbarui review kamu (10–500 karakter).";
+}
+
+function resetReviewForm() {
+    editingReviewId = null;
+    const form = document.getElementById("reviewForm");
+    if (form) form.reset();
+
+    const cancelButton = document.getElementById("reviewCancelEdit");
+    if (cancelButton) cancelButton.classList.add("is-hidden");
+
+    renderReviews();
+}
+
+async function deleteReview(reviewId) {
+    if (!confirm("Yakin ingin menghapus review ini?")) return;
+
+    try {
+        await apiFetch(`/reviews/${reviewId}`, { method: "DELETE" });
+        if (editingReviewId === reviewId) editingReviewId = null;
+        await loadReviews(activeDetailItem.id);
+        showToast("Review berhasil dihapus.", "success");
+    } catch (error) {
+        showToast(error.message || "Gagal menghapus review.", "error");
+        console.error("Gagal menghapus review:", error);
+    }
 }
