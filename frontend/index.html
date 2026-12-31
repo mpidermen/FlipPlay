@@ -152,6 +152,32 @@
                         <button type="button" class="btn-secondary" id="detailModalDismiss">Tutup</button>
                     </div>
                 </div>
+                <section class="reviews-section" aria-labelledby="reviewsHeading">
+                        <div class="reviews-heading">
+                            <div>
+                                <span class="review-eyebrow">KOMUNITAS FLIPPLAY</span>
+                                <h3 id="reviewsHeading">Review Penonton</h3>
+                            </div>
+                            <span class="review-count" id="reviewCount">0 review</span>
+                        </div>
+
+                        <form id="reviewForm" class="review-form">
+                            <label for="reviewInput">Tulis review kamu</label>
+                            <textarea id="reviewInput" name="review" minlength="10" maxlength="500"
+                                placeholder="Apa pendapatmu tentang film atau series ini?" required></textarea>
+                            <div class="review-form-footer">
+                                <span id="reviewFormHint">Bagikan pendapatmu (10–500 karakter).</span>
+                                <div class="review-form-actions">
+                                    <button type="button" class="btn-cancel is-hidden" id="reviewCancelEdit">Batal</button>
+                                    <button type="submit" class="btn-primary">Kirim Review</button>
+                                </div>
+                            </div>
+                        </form>
+
+                        <div id="reviewList" class="review-list" aria-live="polite">
+                            <div class="review-state">Review akan dimuat...</div>
+                        </div>
+                    </section>
             </div>
         </div>
     </div>
