@@ -3,7 +3,7 @@
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\MediaController;
-
+use App\Http\Controllers\ReviewController;
 // ========================================
 // AUTHENTICATION - PUBLIC
 // ========================================
@@ -17,7 +17,10 @@ Route::post('/login', [AuthController::class, 'login']);
 
 Route::get('/media', [MediaController::class, 'index']);
 Route::get('/media/{media}', [MediaController::class, 'show']);
-
+Route::get(
+    '/media/{media}/reviews',
+    [ReviewController::class, 'index']
+);
 // ========================================
 // AUTHENTICATED ROUTES
 // ========================================
@@ -56,5 +59,22 @@ Route::middleware('auth:api')->group(function () {
 
         Route::delete('/media/{media}', [MediaController::class, 'destroy']);
 
+    });
+    Route::middleware('auth:api')->group(function () {
+        // REVIEW
+        Route::post(
+            '/media/{media}/reviews',
+            [ReviewController::class, 'store']
+        );
+
+        Route::put(
+            '/reviews/{review}',
+            [ReviewController::class, 'update']
+        );
+
+        Route::delete(
+            '/reviews/{review}',
+            [ReviewController::class, 'destroy']
+        );
     });
 });
