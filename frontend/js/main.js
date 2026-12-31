@@ -609,7 +609,6 @@ function renderReviews() {
                 ? "Perbarui review kamu (10–500 karakter)."
                 : "Bagikan pendapatmu tentang film atau series ini (10–500 karakter).";
         }
-        if (textarea && !editingReviewId) textarea.value = "";
         if (submit) submit.textContent = editingReviewId ? "Simpan Perubahan" : "Kirim Review";
     }
 
